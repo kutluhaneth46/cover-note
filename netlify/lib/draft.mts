@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 export const MODEL = "gemini-3.1-flash-lite";
-export const DRAFT_VERSION = "v1";
+export const DRAFT_VERSION = "v2";
 export const MIN_NOTES = 60;
 export const MAX_NOTES = 6000;
 export const MAX_ITEMS = 24;
@@ -166,7 +166,7 @@ export function verify(raw: any, notes: string, away: Away): Draft {
       struck.push({ title, reason: "quote_not_found" });
       continue;
     }
-    const key = `${kind}:${hit.start}:${hit.end}`;
+    const key = `${kind}:${hit.start}:${hit.end}:${String(r?.owner ?? "").toLowerCase()}:${String(r?.due ?? "")}`;
     if (seen.has(key)) {
       struck.push({ title, reason: "duplicate" });
       continue;
@@ -244,9 +244,10 @@ Rules:
    kind "decision": something already decided that the cover must not reopen.
    kind "careful": something risky, fragile or not to be touched.
    kind "contact": a person to ask about a topic; "owner" is that person.
-3. "title" is a short imperative line for the cover, at most 9 words. "detail" is one plain sentence on what to do and why, written to the cover as "you". Never invent names, numbers, links or dates that are not in the notes.
+   If one line holds two dated actions (for example "goes live on Dec 24 and comes down on Dec 27"), make one item per date. If one line names two contacts, make one item per person.
+3. "title" is a short imperative line for the cover, at most 9 words, naming the concrete thing (the system, client, channel or document), not a generic verb like "Monitor" alone. "detail" is one plain sentence on what to do and why, written to the cover as "you". Never invent names, numbers, links or dates that are not in the notes.
 4. "questions": up to 4 gaps the person leaving must answer before logging off, such as a task with no owner, a deadline with no date, or a login only they have. Each needs a "quote" from the notes showing the gap.
-5. "headline": one sentence, at most 22 words, telling the cover what this handover is mostly about.
+5. "headline": one sentence, at most 22 words, addressed to the cover, naming the two or three things that matter most, with their dates when known. Never start with "Handover" or "This handover".
 6. Up to 18 items. Skip small talk. Write in English even if the notes mix languages, but copy quotes in the original language.`;
 
   const user = `Person leaving: ${people.from || "not given"}

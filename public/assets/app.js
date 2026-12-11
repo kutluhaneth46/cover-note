@@ -103,7 +103,7 @@ function itemCard(i, { tickable }) {
     <div class="item-top">${tick}<h5>${esc(i.title)}</h5></div>
     ${meta.length ? `<div class="meta">${meta.join("")}</div>` : ""}
     ${i.detail ? `<p>${esc(i.detail)}</p>` : ""}
-    <button type="button" class="quote" data-show="${i.key}">${esc(i.quote)}</button>
+    <button type="button" class="quote" data-show="${i.key}"><span class="q-src">From your notes, line ${lineOf(i.start)}:</span> ${esc(i.quote)}</button>
     ${tickable && i.done && i.doneAt ? `<span class="done-at">Done ${esc(fmtTime(i.doneAt))}</span>` : ""}
   </li>`;
 }
@@ -121,7 +121,7 @@ function questionsBox(qs, who, { tickable = false } = {}) {
   if (!qs.length) return "";
   const title = who ? `Questions ${esc(who)} should answer before leaving` : "Answer these before you log off";
   return `<div class="questions k-question"><h4>${title}</h4><p>Gaps the model found in the notes. Each one quotes the line that raised it.</p><ol>${qs
-    .map((q) => `<li id="item-${q.key}">${tickable ? `<button type="button" class="tick" data-tick="${q.idx}" aria-pressed="${q.done ? "true" : "false"}" aria-label="${q.done ? "Mark as open" : "Mark as answered"}: ${esc(q.title)}"></button> ` : ""}${esc(q.title)}<button type="button" class="quote" data-show="${q.key}">${esc(q.quote)}</button></li>`)
+    .map((q) => `<li id="item-${q.key}">${tickable ? `<button type="button" class="tick" data-tick="${q.idx}" aria-pressed="${q.done ? "true" : "false"}" aria-label="${q.done ? "Mark as open" : "Mark as answered"}: ${esc(q.title)}"></button> ` : ""}${esc(q.title)}<button type="button" class="quote" data-show="${q.key}"><span class="q-src">From your notes, line ${lineOf(q.start)}:</span> ${esc(q.quote)}</button></li>`)
     .join("")}</ol></div>`;
 }
 
@@ -185,6 +185,8 @@ const form = $("#composer");
 const statusEl = $("#status");
 let lastInput = null;
 let previewDay = null;
+let currentNotes = "";
+const lineOf = (start) => currentNotes.slice(0, start).split("\n").length;
 
 function setStatus(text, cls = "") {
   statusEl.hidden = !text;
@@ -249,6 +251,7 @@ async function writeHandover() {
 function renderDraft(r, input, ms) {
   const { draft } = r;
   const { items, qs } = keyed(draft);
+  currentNotes = input.notes;
   const checked = items.length + qs.length + draft.struck.length;
   const away = { from: input.awayFrom, until: input.awayUntil };
   const facts = [
@@ -311,6 +314,7 @@ function renderHandover(h) {
   const view = $("#handover");
   const items = h.items.filter((i) => !i.isQuestion).map((i) => ({ ...i, key: `h${i.idx}` }));
   const qs = h.items.filter((i) => i.isQuestion).map((i) => ({ ...i, key: `h${i.idx}` }));
+  currentNotes = h.notes;
   const from = h.from || "Your colleague";
   const cover = h.cover;
   document.title = `${cover ? `${cover}'s` : "A"} handover from ${from} · Cover Note`;
@@ -434,6 +438,19 @@ function route() {
   setToday(TODAY <= "2026-12-24" ? `${diff(TODAY, "2026-12-24")} days to Christmas Eve. Hand over before you go.` : "Hand over before your next day off.");
 }
 
+/* ---------- live examples ---------- */
+async function loadFeatured() {
+  const r = await api("/api/featured");
+  const list = r.state === "ok" ? r.handovers : [];
+  if (!list.length) return;
+  const first = list[0];
+  const live = $("#live-example");
+  live.innerHTML = `<a class="button big" href="/h/${esc(first.id)}">Open a live cover link</a>`;
+  live.hidden = false;
+  $("#live-list").innerHTML = list.map((h) => `<li><a href="/h/${esc(h.id)}">${esc(h.cover || "Cover")} covering ${esc(h.from || "a colleague")}</a><span>${h.done} of ${h.total} done</span></li>`).join("");
+  $("#live-box").hidden = false;
+}
+
 /* ---------- init ---------- */
 function init() {
   $("#sample-buttons").innerHTML = SAMPLES.map((s) => `<button type="button" class="chip-btn" data-sample="${s.id}" aria-pressed="false">${esc(s.tab)}</button>`).join(" ");
@@ -462,6 +479,7 @@ function init() {
   addEventListener("popstate", route);
   setToday();
   route();
+  loadFeatured();
 }
 
 /* ---------- Netlify badge: dock it in the page footer so it never covers content ---------- */

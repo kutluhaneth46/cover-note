@@ -85,3 +85,13 @@ test("composer input is validated honestly", () => {
   const ok = parseInput({ notes: "x".repeat(80), awayFrom: "2026-12-19", awayUntil: "2027-01-05", fromLabel: "<b>Mira</b>" });
   assert.ok(ok.ok && ok.input.from === "bMira/b");
 });
+
+test("two contacts on one line are both kept", () => {
+  const d = verify({ items: [
+    { kind: "contact", title: "Ask Sam about k8s", owner: "Sam", quote: "for anything about the k8s cluster ask Sam" },
+    { kind: "contact", title: "Ask Sam again", owner: "Sam", quote: "for anything about the k8s cluster ask Sam" },
+    { kind: "contact", title: "Ask Lena", owner: "Lena", quote: "for anything about the k8s cluster ask Sam" },
+  ] }, notes, away);
+  assert.equal(d.items.length, 2);
+  assert.equal(d.struck[0].reason, "duplicate");
+});

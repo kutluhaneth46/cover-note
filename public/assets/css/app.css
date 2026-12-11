@@ -121,7 +121,7 @@ input[type="date"]:focus { border-color: var(--accent); box-shadow: 0 0 0 1px va
 .item .meta { display: flex; flex-wrap: wrap; gap: 0.4em; }
 .tag { display: inline-block; font-size: 0.75em; font-weight: 600; border-radius: 0.3em; padding: 0.1em 0.5em; background: color-mix(in srgb, var(--k) 12%, #fff); color: color-mix(in srgb, var(--k) 80%, #000); }
 .quote { all: unset; cursor: pointer; display: block; font-size: 0.85em; font-style: italic; color: #4a525c !important; border-left: 3px solid color-mix(in srgb, var(--k) 45%, #fff); padding: 0.1em 0 0.1em 0.7em; overflow-wrap: anywhere; }
-.quote::before { content: "From your notes: "; font-style: normal; font-weight: 600; color: var(--k); font-size: 0.9em; }
+.q-src { font-style: normal; font-weight: 600; color: var(--k); font-size: 0.9em; }
 .quote:hover { color: var(--ink) !important; }
 .quote:focus-visible { outline: 2px solid var(--k); outline-offset: 2px; }
 .item.is-done { background: #f8f9fa; }
@@ -229,3 +229,10 @@ input[type="date"]:focus { border-color: var(--accent); box-shadow: 0 0 0 1px va
 .preview-day label { margin: 0; font-weight: 600; }
 .preview-day select { width: auto; max-width: 100%; flex: 1 1 14em; }
 .preview-day .help { width: 100%; margin: 0; color: #5f3dc4; }
+
+.live-note { font-size: 0.9em; }
+.live-list { list-style: none; padding: 0; margin: 0; }
+.live-list li { display: flex; justify-content: space-between; gap: 0.5em; flex-wrap: wrap; padding: 0.5em 0; margin: 0; border-top: 1px solid var(--line); font-size: 0.95em; }
+.live-list li span { color: var(--k-routine); font-weight: 600; font-size: 0.9em; }
+#banner ul.actions { flex-wrap: wrap; row-gap: 1em; }
+#banner .content { min-width: 0; }

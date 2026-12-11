@@ -65,6 +65,7 @@ export type NewHandover = {
   notes: string;
   draft: Draft;
   model: string;
+  sampleId?: string | null;
 };
 
 export async function saveHandover(h: NewHandover) {
@@ -76,6 +77,13 @@ export async function saveHandover(h: NewHandover) {
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10, ($6::date + INTERVAL '45 days'))`,
       [h.id, h.ownerHash, h.from, h.cover, h.away.from, h.away.until, h.notes, h.draft.headline, JSON.stringify(h.draft.struck), h.model],
     );
+    if (h.sampleId) {
+      // The first link made from each sample becomes its live example. Later ones stay ordinary.
+      await client.query(
+        `UPDATE handovers SET sample_id = $2, featured = NOT EXISTS (SELECT 1 FROM handovers WHERE sample_id = $2 AND featured) WHERE id = $1`,
+        [h.id, h.sampleId],
+      );
+    }
     const rows: [Item | Question, boolean][] = [
       ...h.draft.items.map((i) => [i, false] as [Item, boolean]),
       ...h.draft.questions.map((q) => [q, true] as [Question, boolean]),
@@ -172,4 +180,15 @@ export async function setDone(id: string, idx: number, done: boolean) {
 export async function deleteHandover(id: string, ownerHash: string) {
   const rows = await db().sql`DELETE FROM handovers WHERE id = ${id} AND owner_hash = ${ownerHash} RETURNING id`;
   return rows.length > 0;
+}
+
+export async function featured() {
+  const rows = await db().sql<any>`
+    SELECT h.id, h.from_label, h.cover_label, h.away_from::text AS away_from, h.away_until::text AS away_until,
+           COUNT(i.*) FILTER (WHERE NOT i.is_question)::int AS total,
+           COUNT(i.*) FILTER (WHERE i.done AND NOT i.is_question)::int AS done
+    FROM handovers h JOIN handover_items i ON i.handover_id = h.id
+    WHERE h.featured AND h.expires_at > NOW()
+    GROUP BY h.id ORDER BY h.created_at LIMIT 3`;
+  return rows.map((r: any) => ({ id: r.id, from: r.from_label, cover: r.cover_label, away: { from: r.away_from, until: r.away_until }, total: r.total, done: r.done }));
 }
