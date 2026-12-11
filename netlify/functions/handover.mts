@@ -23,6 +23,10 @@ export default async (req: Request, context: Context) => {
     if (!Number.isInteger(idx) || idx < 0 || idx > 100 || typeof body?.done !== "boolean") return json({ state: "bad_request" });
     const limit = await overLimit(hashIp(context.ip), "tick", 240, 60);
     if (limit.limited) return json({ state: "rate_limited", retryAfter: limit.retryAfter });
+    // Example links are shared by everyone, so their ticks are kept in each visitor's own browser instead.
+    const cur = await loadHandover(id, false);
+    if (!cur) return json({ state: "missing" });
+    if (cur.featured) return json({ state: "example" });
     const r = await setDone(id, idx, body.done);
     return r ? json({ state: "ok", ...r }) : json({ state: "missing" });
   } catch (err) {

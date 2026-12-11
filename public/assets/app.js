@@ -309,7 +309,27 @@ async function showHandover(id) {
   renderHandover(r.handover);
 }
 
-function renderHandover(h) {
+function readLocal(id) {
+  try { return JSON.parse(localStorage.getItem(`cover-note:ticks:${id}`) || "{}") || {}; } catch { return {}; }
+}
+
+/** Example links are shared by everyone, so their ticks live only in this browser. */
+function applyLocalTicks(h) {
+  if (!h.featured) return h;
+  const local = readLocal(h.id);
+  const events = [];
+  const items = h.items.map((i) => {
+    const t = local[i.idx];
+    if (!t) return { ...i, done: false, doneAt: null };
+    if (t.done) events.push({ idx: i.idx, action: "done", at: t.at, title: i.title });
+    return { ...i, done: !!t.done, doneAt: t.done ? t.at : null };
+  });
+  events.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  return { ...h, items, events };
+}
+
+function renderHandover(raw) {
+  const h = applyLocalTicks(raw);
   const T = previewDay && previewDay >= addDays(h.away.from, -1) && previewDay <= h.away.until ? previewDay : TODAY;
   const view = $("#handover");
   const items = h.items.filter((i) => !i.isQuestion).map((i) => ({ ...i, key: `h${i.idx}` }));
@@ -332,7 +352,7 @@ function renderHandover(h) {
 
   const open = (i) => !i.done;
   const dueToday = items.filter((i) => i.due === T && open(i));
-  const overdue = items.filter((i) => i.due && i.due < T && open(i) && T >= h.away.from);
+  const overdue = items.filter((i) => i.due && i.due < T && open(i) && T >= h.away.from && i.kind !== "waiting");
   const soon = items.filter((i) => i.due && i.due > T && diff(T, i.due) <= 3 && open(i));
   const routines = items.filter((i) => i.kind === "routine");
   const li = (i) => `<li><a href="#item-${i.key}" data-jump="${i.key}">${esc(i.title)}</a>${i.due && i.due !== T ? ` · ${esc(fmt(i.due))}` : ""}</li>`;
@@ -385,7 +405,7 @@ function renderHandover(h) {
     <h4>What happened so far</h4>${log}
     ${notesPanel(h.notes, [...items, ...qs])}
     <div class="owner-box">
-      <p class="help">Anyone with this link can read it and tick items. It was opened ${h.views} ${h.views === 1 ? "time" : "times"} and is removed on ${esc(fmt(h.expiresAt.slice(0, 10), { month: "long", day: "numeric", year: "numeric" }))}.</p>
+      <p class="help">${h.featured ? "This is an example handover. Your ticks on it are saved only in your own browser, so the example stays clean for the next visitor." : "Anyone with this link can read it and tick items."} It was opened ${h.views} ${h.views === 1 ? "time" : "times"} and is removed on ${esc(fmt(h.expiresAt.slice(0, 10), { month: "long", day: "numeric", year: "numeric" }))}.</p>
       ${ownerKey ? `<ul class="actions"><li><button type="button" class="button" id="delete">Delete this handover</button></li></ul>` : ""}
     </div>`;
 
@@ -407,11 +427,21 @@ async function tick(h, idx, btn) {
   const item = h.items.find((i) => i.idx === idx);
   if (!item) return;
   const want = !item.done;
+  if (h.featured) {
+    const local = readLocal(h.id);
+    local[idx] = { done: want, at: new Date().toISOString() };
+    try { localStorage.setItem(`cover-note:ticks:${h.id}`, JSON.stringify(local)); } catch {}
+    const y = scrollY;
+    renderHandover(h);
+    scrollTo(0, y);
+    $(`[data-tick="${idx}"]`)?.focus({ preventScroll: true });
+    return;
+  }
   btn.disabled = true;
   const r = await api(`/api/handovers/${h.id}`, { method: "POST", body: JSON.stringify({ idx, done: want }) });
   btn.disabled = false;
   if (r.state !== "ok") {
-    $("#copy-status").textContent = r.state === "rate_limited" ? `Too many ticks in a short time. Try again in ${mins(r.retryAfter)}.` : "That tick was not saved. Check your connection and try again.";
+    $("#copy-status").textContent = r.state === "example" ? "This is an example link. Reload the page to tick items in your own browser." : r.state === "rate_limited" ? `Too many ticks in a short time. Try again in ${mins(r.retryAfter)}.` : "That tick was not saved. Check your connection and try again.";
     return;
   }
   const fresh = await api(`/api/handovers/${h.id}`);
@@ -447,7 +477,7 @@ async function loadFeatured() {
   const live = $("#live-example");
   live.innerHTML = `<a class="button big" href="/h/${esc(first.id)}">Open a live cover link</a>`;
   live.hidden = false;
-  $("#live-list").innerHTML = list.map((h) => `<li><a href="/h/${esc(h.id)}">${esc(h.cover || "Cover")} covering ${esc(h.from || "a colleague")}</a><span>${h.done} of ${h.total} done</span></li>`).join("");
+  $("#live-list").innerHTML = list.map((h) => `<li><a href="/h/${esc(h.id)}">${esc(h.cover || "Cover")} covering ${esc(h.from || "a colleague")}</a><span>${(() => { const n = Object.values(readLocal(h.id)).filter((t) => t && t.done).length; return n ? `${n} of ${h.total} done by you` : `${h.total} items`; })()}</span></li>`).join("");
   $("#live-box").hidden = false;
 }
 
@@ -482,6 +512,34 @@ function init() {
   loadFeatured();
 }
 
+/* ---------- Phone menu button: keep it in the page flow so it scrolls away and never covers text ---------- */
+function placeMenuToggle() {
+  const toggle = document.querySelector("#sidebar > .toggle");
+  const header = $("#header");
+  if (!toggle || !header) return;
+  const narrow = matchMedia("(max-width: 1280px)").matches;
+  if (narrow && toggle.parentElement !== header) {
+    header.appendChild(toggle);
+    toggle.classList.add("in-header");
+    toggle.setAttribute("aria-label", "Open the menu");
+  } else if (!narrow && toggle.parentElement !== $("#sidebar")) {
+    $("#sidebar").appendChild(toggle);
+    toggle.classList.remove("in-header");
+  }
+}
+function watchMenuToggle() {
+  const start = () => {
+    if (!document.querySelector("#sidebar > .toggle") && !document.querySelector("#header > .toggle")) return false;
+    placeMenuToggle();
+    addEventListener("resize", placeMenuToggle);
+    return true;
+  };
+  if (!start()) {
+    const mo = new MutationObserver(() => { if (start()) mo.disconnect(); });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+  }
+}
+
 /* ---------- Netlify badge: dock it in the page footer so it never covers content ---------- */
 function dockBadge() {
   const slot = $("#badge-slot");
@@ -510,3 +568,4 @@ function dockBadge() {
 
 init();
 dockBadge();
+watchMenuToggle();

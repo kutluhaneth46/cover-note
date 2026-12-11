@@ -236,3 +236,48 @@ input[type="date"]:focus { border-color: var(--accent); box-shadow: 0 0 0 1px va
 .live-list li span { color: var(--k-routine); font-weight: 600; font-size: 0.9em; }
 #banner ul.actions { flex-wrap: wrap; row-gap: 1em; }
 #banner .content { min-width: 0; }
+
+/* On screens where the sidebar slides in, the menu button sits in the header and scrolls with the page. */
+@media screen and (max-width: 1280px) {
+  #header > .toggle.in-header {
+    position: absolute !important;
+    left: -1.25em !important;
+    top: 0 !important;
+    z-index: 5;
+    display: block;
+    width: 6em;
+    height: 6.25em;
+    line-height: 6.25em;
+    text-align: center;
+    text-indent: -9999px;
+    overflow: hidden;
+    border: 0;
+  }
+  #header > .toggle.in-header::before {
+    content: "\f0c9";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    font-size: 1.5rem;
+    color: #3d4449;
+    position: absolute;
+    inset: 0;
+    text-indent: 0;
+    line-height: inherit;
+  }
+  #header > .toggle.in-header:focus-visible { outline: 3px solid #1c7ed6; outline-offset: 2px; }
+}
+@media screen and (max-width: 736px) {
+  #header > .toggle.in-header { left: -1em !important; height: 7em; line-height: 7em; width: 7.25em; }
+  #header > .toggle.in-header::before { font-size: 1.1rem; color: #3d4449; }
+  #header > .toggle.in-header::after {
+    content: "";
+    position: absolute;
+    left: 1em;
+    top: 1.25em;
+    width: 5em;
+    height: 3.5em;
+    border-radius: 0.375em;
+    background: rgba(240, 98, 45, 0.14);
+    border: 2px solid rgba(240, 98, 45, 0.45);
+  }
+}

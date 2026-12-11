@@ -112,9 +112,9 @@ export async function loadHandover(id: string, countView: boolean) {
     ? await db().sql<any>`
         UPDATE handovers SET views = views + 1, last_opened_at = NOW()
         WHERE id = ${id} AND expires_at > NOW()
-        RETURNING id, from_label, cover_label, away_from::text AS away_from, away_until::text AS away_until, notes, headline, struck, model, views, created_at, expires_at`
+        RETURNING id, from_label, cover_label, away_from::text AS away_from, away_until::text AS away_until, notes, headline, struck, model, views, created_at, expires_at, featured`
     : await db().sql<any>`
-        SELECT id, from_label, cover_label, away_from::text AS away_from, away_until::text AS away_until, notes, headline, struck, model, views, created_at, expires_at
+        SELECT id, from_label, cover_label, away_from::text AS away_from, away_until::text AS away_until, notes, headline, struck, model, views, created_at, expires_at, featured
         FROM handovers WHERE id = ${id} AND expires_at > NOW()`;
   const h = heads[0];
   if (!h) return null;
@@ -142,6 +142,7 @@ export async function loadHandover(id: string, countView: boolean) {
     views: h.views,
     createdAt: iso(h.created_at),
     expiresAt: iso(h.expires_at),
+    featured: !!h.featured,
     progress: progress[0],
     items: items.map((r: any) => ({
       idx: r.idx,
@@ -185,10 +186,9 @@ export async function deleteHandover(id: string, ownerHash: string) {
 export async function featured() {
   const rows = await db().sql<any>`
     SELECT h.id, h.from_label, h.cover_label, h.away_from::text AS away_from, h.away_until::text AS away_until,
-           COUNT(i.*) FILTER (WHERE NOT i.is_question)::int AS total,
-           COUNT(i.*) FILTER (WHERE i.done AND NOT i.is_question)::int AS done
+           COUNT(i.*) FILTER (WHERE NOT i.is_question)::int AS total
     FROM handovers h JOIN handover_items i ON i.handover_id = h.id
     WHERE h.featured AND h.expires_at > NOW()
     GROUP BY h.id ORDER BY h.created_at LIMIT 3`;
-  return rows.map((r: any) => ({ id: r.id, from: r.from_label, cover: r.cover_label, away: { from: r.away_from, until: r.away_until }, total: r.total, done: r.done }));
+  return rows.map((r: any) => ({ id: r.id, from: r.from_label, cover: r.cover_label, away: { from: r.away_from, until: r.away_until }, total: r.total }));
 }
