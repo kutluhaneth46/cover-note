@@ -6,6 +6,8 @@ Built for Netlify Unwrapped 2026, Week 2 (work tools), on **Netlify AI Gateway**
 
 Live site: https://cover-note.netlify.app
 
+Live cover link from a sample: [`/h/jb47gc3zs6`](https://cover-note.netlify.app/h/jb47gc3zs6). Use "Preview any morning of the break" to see what the cover sees on each day.
+
 ![Cover Note: a handover written from messy notes, with a calendar of the time away and items that quote the notes](docs/screenshot.png)
 
 ## What it does
