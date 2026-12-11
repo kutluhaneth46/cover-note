@@ -1,0 +1,22 @@
+[build]
+  publish = "public"
+  command = "npm test"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/h/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    cache-control = "public, max-age=3600"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    referrer-policy = "no-referrer"
+    x-content-type-options = "nosniff"

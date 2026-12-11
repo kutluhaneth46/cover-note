@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<!--
+  Layout adapted from Editorial by HTML5 UP (html5up.net, @ajlkn), CC BY 3.0. See /LICENSE-editorial.txt.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cover Note · hand over your work before the break</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Paste the notes you would leave on your last afternoon. Cover Note turns them into a day by day handover your cover opens every morning, and every line quotes your own words.">
+<meta name="theme-color" content="#f0622d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cover Note · hand over your work before the break">
+<meta property="og:description" content="Messy notes in, a day by day handover out. Every item quotes your own words, and one link keeps your cover's ticks for the whole break.">
+<meta property="og:url" content="https://cover-note.netlify.app/">
+<meta property="og:site_name" content="Cover Note">
+<meta property="og:image" content="https://cover-note.netlify.app/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cover Note: a handover calendar for the holiday break, each item quoting the notes it came from.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cover Note · hand over your work before the break">
+<meta name="twitter:description" content="Messy notes in, a day by day handover out. Every item quotes your own words.">
+<meta name="twitter:image" content="https://cover-note.netlify.app/assets/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/editorial.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body class="is-preload">
+<a class="skip" href="#main">Skip to content</a>
+<div id="wrapper">
+
+  <div id="main" tabindex="-1">
+    <div class="inner">
+
+      <header id="header">
+        <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span><strong>Cover Note</strong> <span class="logo-sub">handovers for the holiday break</span></a>
+        <ul class="icons">
+          <li><a href="https://github.com/kutluhaneth46/cover-note" class="icon brands fa-github" aria-label="Source code" title="Source code"><span class="label">Source code on GitHub</span></a></li>
+          <li><a href="https://x.com/kutluhaneth" class="icon brands fa-twitter" aria-label="X" title="X"><span class="label">KutluhanEth on X</span></a></li>
+        </ul>
+      </header>
+
+      <!-- Landing -->
+      <div id="landing">
+        <section id="banner">
+          <div class="content">
+            <header>
+              <h1>Hand over your work before the break.</h1>
+              <p>A handover your cover opens every morning</p>
+            </header>
+            <p>Paste the notes you would leave on your last afternoon. Cover Note turns them into a day by day plan for the person covering you: what lands on which day, what to check every morning, who to ask and what not to touch. Every line quotes your own words, and the server deletes anything it cannot find in your notes.</p>
+            <ul class="actions">
+              <li><button type="button" class="button big primary" data-run-sample="platform">Try a sample handover</button></li>
+              <li><a href="#write" class="button big">Write mine</a></li>
+            </ul>
+          </div>
+          <div class="image object preview" aria-hidden="true">
+            <div class="preview-card">
+              <p class="preview-kicker">Monday, December 28 · day 10 of 17</p>
+              <p class="preview-hello">Good morning, Theo.</p>
+              <div class="preview-item k-due">
+                <span class="preview-chip">Due today</span>
+                <strong>Renew the status.internal TLS cert</strong>
+                <q>the TLS cert for status.internal expires Dec 28!!</q>
+              </div>
+              <div class="preview-item k-routine">
+                <span class="preview-chip">Every morning</span>
+                <strong>Check #ops-alerts for the backup job</strong>
+                <q>please check the #ops-alerts channel every morning</q>
+              </div>
+              <div class="preview-item k-careful">
+                <span class="preview-chip">Do not touch</span>
+                <strong>Leave the billing cron on box-7 alone</strong>
+              </div>
+              <div class="preview-bar"><span style="width:58%"></span></div>
+              <p class="preview-foot">7 of 12 done · last tick 09:12</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="write">
+          <header class="major"><h2>Write a handover</h2></header>
+          <p class="lede">Write the way you would on Slack at 5pm on your last day. Bullet points, half sentences and typos are fine. Names, dates and channels make the handover sharper.</p>
+
+          <div class="samples" role="group" aria-label="Load sample notes">
+            <span class="samples-label">Or load a sample:</span>
+            <span id="sample-buttons"></span>
+          </div>
+
+          <form id="composer" novalidate>
+            <div class="row gtr-uniform">
+              <div class="col-3 col-6-medium col-12-xsmall">
+                <label for="fromLabel">You</label>
+                <input type="text" id="fromLabel" name="fromLabel" maxlength="40" placeholder="Mira" autocomplete="given-name">
+              </div>
+              <div class="col-3 col-6-medium col-12-xsmall">
+                <label for="coverLabel">Who covers you</label>
+                <input type="text" id="coverLabel" name="coverLabel" maxlength="40" placeholder="Theo" autocomplete="off">
+              </div>
+              <div class="col-3 col-6-medium col-12-xsmall">
+                <label for="awayFrom">First day away</label>
+                <input type="date" id="awayFrom" name="awayFrom" required>
+              </div>
+              <div class="col-3 col-6-medium col-12-xsmall">
+                <label for="awayUntil">Back on</label>
+                <input type="date" id="awayUntil" name="awayUntil" required>
+              </div>
+              <div class="col-12">
+                <label for="notes">Your notes</label>
+                <textarea id="notes" name="notes" rows="12" maxlength="6000" placeholder="code freeze starts Dec 21, nothing merges unless Jonas signs off&#10;cert for status.internal expires Dec 28, renewal is manual&#10;check #ops-alerts every morning, rerun the backup if it is red&#10;waiting on Priya to approve the VPN config by Dec 22&#10;do not touch the billing cron on box-7&#10;ask Sam about k8s, Lena about DNS" required aria-describedby="notes-help"></textarea>
+                <p class="help" id="notes-help"><span id="count">0</span> of 6,000 characters. Your notes are sent to the model to write the handover. They are stored only if you create a share link.</p>
+              </div>
+              <div class="col-12">
+                <ul class="actions">
+                  <li><button type="submit" class="button primary big" id="go">Write the handover</button></li>
+                  <li><button type="reset" class="button big">Clear</button></li>
+                </ul>
+              </div>
+            </div>
+          </form>
+          <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+        </section>
+
+        <section id="result" hidden>
+          <header class="major"><h2>Your handover</h2></header>
+          <div id="result-body"></div>
+        </section>
+
+        <section id="how">
+          <header class="major"><h2>How it works</h2></header>
+          <div class="features">
+            <article class="k-due">
+              <span class="icon solid fa-quote-right" aria-hidden="true"></span>
+              <div class="content">
+                <h3>Every line quotes you</h3>
+                <p>Netlify AI Gateway runs Gemini 3.1 Flash Lite over your notes and returns structured items. Each one must carry an exact quote. The server searches your notes for it and strikes the item if the words are not there, so nothing invented reaches your cover.</p>
+              </div>
+            </article>
+            <article class="k-waiting">
+              <span class="icon solid fa-calendar-alt" aria-hidden="true"></span>
+              <div class="content">
+                <h3>A calendar of your absence</h3>
+                <p>Deadlines are resolved against your away dates and laid out day by day. A date survives only when its quote actually mentions time, so "box-7" never turns into the 7th.</p>
+              </div>
+            </article>
+            <article class="k-routine">
+              <span class="icon solid fa-sun" aria-hidden="true"></span>
+              <div class="content">
+                <h3>One link for every morning</h3>
+                <p>Create a cover link and your cover opens it each morning to see what is due today, what is overdue and what to check. Ticks are saved in Netlify Database, so you can read what happened when you are back.</p>
+              </div>
+            </article>
+            <article class="k-decision">
+              <span class="icon solid fa-coins" aria-hidden="true"></span>
+              <div class="content">
+                <h3>Paid for once</h3>
+                <p>Each verified draft is cached by a hash of your notes and dates. The same notes never cost a second model call, and limits per visitor and per day keep this free site free.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="privacy">
+          <header class="major"><h2>What happens to your notes</h2></header>
+          <div class="row">
+            <div class="col-6 col-12-medium">
+              <h4>When you write a handover</h4>
+              <p>Your notes and dates go through Netlify AI Gateway to the model. The verified result is cached for 14 days under a hash of your notes, so the same notes return instantly. Please leave passwords and personal data out of your notes.</p>
+            </div>
+            <div class="col-6 col-12-medium">
+              <h4>When you create a cover link</h4>
+              <p>The notes and the handover are saved under a random link. Anyone with the link can read it and tick items, so share it only with your cover. You can delete it from the same browser at any time, and every handover is removed 45 days after your return date.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Shared handover -->
+      <div id="handover" hidden></div>
+
+      <footer class="main-foot">
+        <p>Cover Note is free to use. Developed by <a href="https://kutluhaneth.com">KutluhanEth</a>.</p>
+        <div class="badge-slot" id="badge-slot" aria-hidden="true"></div>
+      </footer>
+
+    </div>
+  </div>
+
+  <div id="sidebar">
+    <div class="inner">
+      <section id="today-box" class="alt">
+        <p class="today-label">Today</p>
+        <p class="today-date" id="today-date"></p>
+        <p class="today-sub" id="today-sub">Plan your handover before your last day.</p>
+      </section>
+
+      <nav id="menu" aria-label="Main">
+        <header class="major"><h2>Menu</h2></header>
+        <ul>
+          <li><a href="/#write">Write a handover</a></li>
+          <li>
+            <span class="opener" role="button" tabindex="0" aria-expanded="false">Sample handovers</span>
+            <ul id="menu-samples"></ul>
+          </li>
+          <li><a href="/#how">How it works</a></li>
+          <li><a href="/#privacy">What happens to your notes</a></li>
+          <li><a href="https://github.com/kutluhaneth46/cover-note">Source code</a></li>
+        </ul>
+      </nav>
+
+      <section>
+        <header class="major"><h2>Legend</h2></header>
+        <ul class="legend">
+          <li class="k-due"><span class="dot"></span>Due on a date</li>
+          <li class="k-routine"><span class="dot"></span>Every day or week</li>
+          <li class="k-waiting"><span class="dot"></span>Waiting on someone</li>
+          <li class="k-careful"><span class="dot"></span>Do not touch</li>
+          <li class="k-decision"><span class="dot"></span>Already decided</li>
+          <li class="k-contact"><span class="dot"></span>Who to ask</li>
+          <li class="k-question"><span class="dot"></span>Answer before you leave</li>
+        </ul>
+      </section>
+
+      <footer id="footer">
+        <p class="made">Developed by <a href="https://kutluhaneth.com">KutluhanEth</a></p>
+        <ul class="icons social">
+          <li><a href="https://x.com/kutluhaneth" class="icon brands fa-twitter" aria-label="X" title="X"><span class="label">X</span></a></li>
+          <li><a href="https://t.me/kutluhaneth" class="icon brands fa-telegram-plane" aria-label="Telegram" title="Telegram"><span class="label">Telegram</span></a></li>
+          <li><a href="https://github.com/kutluhaneth46" class="icon brands fa-github" aria-label="GitHub" title="GitHub"><span class="label">GitHub</span></a></li>
+          <li><a href="https://kutluhaneth.com" class="icon solid fa-globe" aria-label="Website" title="Website"><span class="label">kutluhaneth.com</span></a></li>
+        </ul>
+        <p class="copyright">Built on Netlify AI Gateway and Netlify Database. Layout adapted from <a href="https://html5up.net/editorial">Editorial by HTML5 UP</a>, CC BY 3.0.</p>
+      </footer>
+    </div>
+  </div>
+
+</div>
+
+<script src="/assets/js/jquery.min.js"></script>
+<script src="/assets/js/browser.min.js"></script>
+<script src="/assets/js/breakpoints.min.js"></script>
+<script src="/assets/js/util.js"></script>
+<script src="/assets/js/main.js"></script>
+<script type="module" src="/assets/app.js"></script>
+</body>
+</html>
